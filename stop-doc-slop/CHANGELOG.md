@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-29
+
+- Renamed callesnikov-stop-slop to stop-doc-slop; implicit invocation now targets significant Java/Kotlin/Rust source documentation.
+- Replaced generic prose bans and authenticity scoring with evidence-based contracts and AUDIT/DOCUMENT/VERIFY operations.
+- Added on-demand JavaDoc, KDoc, Rustdoc, entity/metadata and source-comment guidance; replaced prose examples.
+- Preserved documentation-only boundaries, native-tool verification, original MIT license and upstream attribution.
+- No scanner added: use native tools and report parser/coverage limitations.
+
+## Upstream history
+
+The following entries describe the earlier prose skill, not current documentation rules.
+
 ## 2026-01-13
 
 ### Added

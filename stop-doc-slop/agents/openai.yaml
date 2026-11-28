@@ -1,0 +1,6 @@
+interface:
+  display_name: "Stop Doc Slop"
+  short_description: "Accurate JavaDoc, KDoc and Rustdoc contracts"
+  default_prompt: "Use $stop-doc-slop to improve the source documentation in this scope, preserving code and verifying documented contracts."
+policy:
+  allow_implicit_invocation: true
