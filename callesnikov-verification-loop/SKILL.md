@@ -1,88 +1,54 @@
 ---
 name: callesnikov-verification-loop
-description: Verify Codex implementation work with repository-derived quality gates and an evidence-backed readiness report. Use after a feature, bug fix, refactor, dependency change, generated artifact, or substantial edit; before a commit or PR; or whenever the user asks to build, test, lint, review, validate, smoke-test, or prove that a change works.
+description: Verify meaningful implementation changes or explicit verification requests with risk-adaptive repository gates. Supplement specialized verification only for evidence gaps. Skip explanation-only tasks and trivial edits unless verification is requested. Read-only verification never authorizes repairs.
 ---
 
 # Callesnikov Verification Loop
 
-Prove the requested behavior with the strongest checks the repository and environment support. Do not substitute a generic command list for project evidence.
+Prove requested behavior with repository evidence, not a generic command list or agent confidence.
 
-## 1. Establish the baseline
+## Scope and ownership
 
-Inspect the repository before running checks:
+Respect read-only, audit-only and review-only boundaries, including commands that write artifacts. Verification authorizes neither implementation changes nor external mutations.
 
-- read the nearest `AGENTS.md` and project instructions;
-- inspect manifests, build files, CI workflows, task runners, and existing tests;
-- inspect `git status` or the equivalent without reverting unrelated work;
-- identify the changed behavior, affected modules, and required verification boundary.
+When a specialized skill owns verification, preserve its workflow, stricter safety/baseline requirements and report format. Reuse discovery, command results and analyzer reports; check only missing, insufficient or invalidated evidence. Avoid parallel workflows and duplicate reports. This handoff is independent of depth and requires no additional agent.
 
-Derive commands from the project. Never assume `npm`, TypeScript, an 80% coverage threshold, or a particular branch layout unless the repository establishes them.
+## Select depth and gates
 
-## 2. Choose gates by risk
+Reuse task context; inspect only missing project instructions, Git status, build/CI configuration and affected contracts. Derive commands from the repository, without assuming a package manager or coverage threshold. Discovery is not a behavioral baseline.
 
-Run the smallest relevant checks first, then broaden when the change touches shared contracts or user-facing workflows.
+- **QUICK**: trivial, localized, low risk; relevant integrity check and diff inspection usually suffice.
+- **STANDARD**: ordinary implementation or bug fix; affected build/type checks and focused behavioral tests, plus relevant policy/runtime gates. Prefer a failing reproducer for bugs.
+- **DEEP**: architecture, shared/public contracts, concurrency, security, persistence, migrations or significant operational risk; add relevant integration, compatibility, lifecycle/failure and runtime checks.
 
-Typical gates:
+Identify mandatory gates from repository instructions, the user and the specialized workflow before interpreting results. These override optimization at every depth. Choose the smallest sufficient set; broaden for uncovered risk.
 
-1. **Static integrity**: formatting, syntax, generated-file consistency, schema validation.
-2. **Compile or type check**: affected module first, full build when justified.
-3. **Focused tests**: tests that directly exercise the change.
-4. **Broader tests**: shared or integration suites when the blast radius requires them.
-5. **Lint and policy checks**: repository-configured lint, license, API, or architecture gates.
-6. **Security review**: secrets, unsafe input handling, dependency or permission risk when relevant.
-7. **Runtime verification**: smoke test, screenshot, device, browser, CLI output, or generated artifact inspection.
-8. **Diff review**: unintended changes, missing error paths, stale names, and unverified assumptions.
+Consider static/generated/schema integrity, compile/type checks, focused/broader tests, lint/policy, relevant security review and runtime/artifact inspection. Check affected callers, contracts and error paths. Distinguish unit, integration and device/E2E coverage; unrelated passing suites prove nothing about the change.
 
-Do not run expensive unrelated suites merely to make the report look complete.
+## Evidence and baseline
 
-## 3. Execute and repair
+Before each gate, check existing outputs/reports for applicable scope, inputs, environment, configuration and guarantees. Include staged, unstaged, generated and external inputs. Reuse only evidence with established applicability; unknown provenance is a gap. Timestamps and unchanged Git HEAD cannot prove freshness. Invalidate affected evidence after changes; rerun affected gates. Rebuild changed sources before relying on bytecode analysis.
 
-- Record the exact command and exit result.
-- Read the failure, identify whether it comes from source, environment, permissions, missing dependencies, or flaky infrastructure.
-- Fix source failures when implementation is in scope, then rerun the failing gate.
-- Do not edit or delete user work to manufacture a clean result.
-- Do not weaken tests, lint rules, or thresholds unless the user explicitly requests that policy change.
-- Use timeouts appropriate to the project and wait for required sessions to finish.
+For behavior-preserving, high-risk or architectural changes, obtain a meaningful pre-change behavioral baseline when possible. Preserve stricter specialized requirements, including stopping mutations without a baseline. Disclose a missing baseline; post-change success cannot establish historical evidence.
 
-## 4. Review the final diff
+Prefer existing outputs and lightweight notes; add evidence infrastructure only for demonstrated need.
 
-Check every touched file for:
+## Execution and repair limits
 
-- behavior outside the request;
-- unresolved placeholders or debug output;
-- missing loading, empty, error, cancellation, and recovery paths where relevant;
-- contract or migration mismatches;
-- accidental generated or binary artifacts;
-- stale documentation, names, or invocation examples;
-- tests that assert implementation details without proving behavior.
+Record exact commands, completion/exit results and relevant outcomes. Use appropriate timeouts and await required sessions. Classify failures as introduced regressions, pre-existing defects, environment failures or suspected flakes; disclose uncertainty. A passing retry alone cannot dismiss a flaky failure.
 
-## 5. Report exact evidence
+Repair only within authorized implementation scope. Preserve user changes; report unrelated defects. Never weaken tests or bypass mandatory gates to obtain a pass. Retry for a diagnostic purpose; stop when attempts add neither progress nor new evidence. After repairs, rerun invalidated gates.
 
-Use these statuses:
+Review the final diff for unintended behavior, contract/migration mismatches, relevant loading/empty/error/cancellation/recovery paths, debug/placeholders, accidental artifacts, stale documentation and tests that merely mirror implementation.
 
-- `PASS`: command completed successfully and supports the claim.
-- `FAIL`: command completed and found a source or behavior defect.
-- `BLOCKED`: the check could not run because of an external or environment boundary.
-- `NOT RUN`: consciously skipped; state why.
-- `NOT APPLICABLE`: the gate does not exist or is irrelevant to this project.
+## Readiness and reporting
 
-```text
-VERIFICATION REPORT
+- `PASS`: completed successfully and supports the claim; identify reused evidence and its source.
+- `FAIL`: completed and found a source or behavior defect.
+- `BLOCKED`: external/environment boundary prevented completion.
+- `NOT RUN`: skipped; explain why. Disclose skipped tests within passing suites.
+- `NOT APPLICABLE`: absent or irrelevant gate; never use to waive requirements.
 
-Behavior: <what was proved>
-Build/type: <status, command, key result>
-Focused tests: <status, command, counts>
-Broader tests: <status or reason not run>
-Lint/policy: <status>
-Runtime/artifact: <status and evidence>
-Diff review: <files and findings>
+`READY` requires valid passing evidence for every mandatory gate. Use `NOT READY` for mandatory failures/blocks; `PARTIALLY VERIFIED` for missing, skipped, invalidated or insufficient mandatory evidence. Pre-existing mandatory failures still prevent READY. State verified scope, optional coverage gaps and residual risks without implying untested behavior passed.
 
-Overall: READY | NOT READY | PARTIALLY VERIFIED
-Residual risk: <device, service, data, or scenario not verified>
-```
-
-Never report `READY` when a required gate failed or remained blocked. Distinguish compile, unit tests, lint, integration tests, and device/E2E evidence instead of collapsing them into “tests passed.”
-
-## GPT-5.6 Sol discipline
-
-Use the model's reasoning capacity to select high-signal gates and trace failures across modules. Keep the report grounded in command output and observable behavior. Do not infer success from code appearance, agent confidence, or a passing unrelated suite.
+Small tasks need only outcome, decisive evidence and material gaps. High-risk reports retain exact commands, statuses, counts, provenance, baseline limits and residual risks. Integrate into the owning workflow's report.
